@@ -85,3 +85,33 @@ def agregar_atencion(atencion: AtencionIn):
     atencion_id = cursor.lastrowid
     conn.close()
     return {"id": atencion_id, **atencion.dict(), "fecha": fecha_actual}
+
+# Endpoint para listar servicios de mascotas por dueño y su costo total
+from fastapi import Query
+from collections import defaultdict
+
+@app.get('/servicios-por-dueno')
+def listar_servicios_por_dueno(nombre_dueno: str = Query(..., description="Nombre del dueño")):
+    conn = get_db_connection()
+    cursor = conn.cursor()
+    cursor.execute('''
+        SELECT a.mascota, a.servicio, s.costo
+        FROM atenciones a
+        JOIN servicios s ON a.servicio = s.nombre
+        WHERE a.nombre_dueno = ?
+    ''', (nombre_dueno,))
+    rows = cursor.fetchall()
+    conn.close()
+    servicios_por_mascota = defaultdict(list)
+    costo_total = 0.0
+    for row in rows:
+        servicios_por_mascota[row['mascota']].append({
+            'servicio': row['servicio'],
+            'costo': row['costo']
+        })
+        costo_total += row['costo']
+    return {
+        'nombre_dueno': nombre_dueno,
+        'servicios_por_mascota': servicios_por_mascota,
+        'costo_total': costo_total
+    }
