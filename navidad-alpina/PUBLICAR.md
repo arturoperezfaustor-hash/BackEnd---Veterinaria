@@ -22,6 +22,7 @@ la actualización. Al actualizarla, el link y el QR siguen siendo los mismos.
 
 Al inicio del script, bajo `EDITABLE`, están `VALE` (monto y textos), `MENSAJE`,
 `FIRMA`, `NOMBRES` (quiénes reciben un regalo) `OBLINA` (sus frases)
+`CARTA` (la cartita final y quiénes firman)
 y `VOZ` (lo que dice la voz guía).
 
 ## Antes de entregarla
