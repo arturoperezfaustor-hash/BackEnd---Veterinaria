@@ -17,7 +17,7 @@ p{margin:0 auto;max-width:32ch;text-wrap:balance}
 button{font:800 16px/1 Nunito,system-ui,sans-serif;min-height:46px;padding:0 22px;border:0;border-radius:23px;background:#ffc83d;color:#3d0813;cursor:pointer;transition:transform .15s ease-out;-webkit-tap-highlight-color:transparent}
 button:active{transform:scale(.96)}:focus{outline:none}:focus-visible{outline:3px solid #fff;outline-offset:3px}
 #snd{position:absolute;top:max(14px,env(safe-area-inset-top));right:14px;font-size:14px;min-height:44px;padding:0 16px}
-#num{position:absolute;left:0;right:0;top:44%;text-align:center;pointer-events:none;font:400 150px/1 "Berkshire Swash",Georgia,serif;color:#ffc83d;text-shadow:0 4px 0 #3d0813,0 0 30px #0009}#num b{display:block;font-weight:400;animation:nu .65s ease-out both}@keyframes nu{from{transform:scale(1.8);opacity:0}40%{transform:none;opacity:1}}
+#num{position:absolute;left:0;right:0;top:29%;text-align:center;pointer-events:none;font:400 150px/1 "Berkshire Swash",Georgia,serif;color:#ffc83d;text-shadow:0 4px 0 #3d0813,0 0 30px #0009}#num b{display:block;font-weight:400;animation:nu .65s ease-out both}@keyframes nu{from{transform:scale(1.8);opacity:0}40%{transform:none;opacity:1}}
 #cf{position:absolute;left:50%;top:62%;pointer-events:none}#cf i{position:absolute;width:10px;height:15px;border-radius:2px;opacity:0;animation:cf 1.9s cubic-bezier(.1,.7,.4,1) both}@keyframes cf{0%{opacity:1;transform:scale(.2)}60%{opacity:1}100%{opacity:0;transform:translate(var(--x),calc(var(--y) + 170px)) rotate(var(--r))}}
 #say{position:absolute;left:0;top:0;padding:7px 13px;border-radius:16px;background:#fff;color:#14233f;font-size:15px;line-height:1.2;white-space:nowrap;pointer-events:none;opacity:0;transition:opacity .25s}
 #say.sala{white-space:normal;width:max-content;max-width:150px;text-align:center}
@@ -30,6 +30,7 @@ canvas{display:block;width:100%;height:100%;touch-action:none;cursor:pointer}
 @media(min-aspect-ratio:1/1){#go{left:auto;right:max(22px,env(safe-area-inset-right));translate:none}#qu{left:auto;right:max(22px,env(safe-area-inset-right))}}
 @media(max-height:480px){#ini{flex-direction:row;justify-content:center;bottom:22px}#cap{padding-top:14px}h1{font-size:26px;margin-bottom:2px}p{font-size:15px}#num{top:44%;font-size:110px}}
 @media(prefers-reduced-motion:reduce){#cap,#cap.big,#num b{animation:none;transition:none}#say{transition:none}#qu.no{animation:none}}
+@media(min-aspect-ratio:1/1){#num{top:36%;right:36%}}
 </style></head><body><main>
 <canvas id="cv" role="img" aria-label="Escena navideña en 3D"></canvas><div id="fl"></div><div id="say" aria-hidden="true"></div><div id="cap" class="big" aria-live="polite"><h1>Navidad alpina</h1><p>Para Tefi y Álvaro</p></div><div id="cf" aria-hidden="true"></div><div id="num" aria-live="assertive"></div>
 <div id="ini"><button>Entrar con sonido</button><button>Entrar sin sonido</button></div><button id="snd" aria-pressed="false" hidden>Sonido: no</button><button id="go" hidden>Ir a los regalos</button><div id="qu" role="group" aria-label="Quién abre primero" hidden><button></button><button></button></div></main>
@@ -93,6 +94,7 @@ const paso=v=>{const w=ya();if(w){soplo(w,.09,v,1500);soplo(w+.03,.06,v*.6,3200)
 const puerta=()=>{const w=ya();if(w){[0,1,2,3,4,5].forEach(i=>tono(150+i*22,w+i*.09,.1,.035,'sawtooth',sfx,190+i*26));[784,988,1175].forEach((f,i)=>campana(f,w+.6+i*.12,1,.07,sfx))}};
 const redoble=i=>{const w=ya();if(w){tono(150+i*25,w,.3,.35,'sine',sfx,70);for(let k=0;k<12;k++)soplo(w+k*.058,.05,(.03+.03*i)*(.5+k/16),1800+i*250)}};
 const platillo=()=>{const w=ya();if(w){soplo(w,1.1,.16,6000,'highpass');tono(110,w,.4,.4,'sine',sfx,50)}};
+const silbido=()=>{const w=ya();if(w){tono(320,w,.5,.12,'triangle',sfx,1500);tono(1500,w+.5,.65,.1,'triangle',sfx,420)}};
 const maullido=()=>{const w=ya();if(!w)return;const o=ac.createOscillator(),q=ac.createBiquadFilter(),g=ac.createGain();o.type='sawtooth';o.frequency.setValueAtTime(480,w);o.frequency.linearRampToValueAtTime(820,w+.14);o.frequency.linearRampToValueAtTime(430,w+.5);q.type='bandpass';q.Q.value=2.2;q.frequency.setValueAtTime(700,w);q.frequency.linearRampToValueAtTime(1900,w+.17);q.frequency.linearRampToValueAtTime(750,w+.5);g.gain.setValueAtTime(.0001,w);g.gain.linearRampToValueAtTime(.2,w+.07);g.gain.setValueAtTime(.2,w+.25);g.gain.linearRampToValueAtTime(.0001,w+.52);o.connect(q).connect(g).connect(sfx);o.start(w);o.stop(w+.55)};
 // Voz de Oblina: frases grabadas (en el bloque "voces", antes de este script). Si una no tiene grabación, habla la voz del celular. La música baja mientras habla
 const clave=t=>t.toLowerCase().normalize('NFD').replace(/[^a-z0-9]/g,'');let VOCES={};try{VOCES=JSON.parse($('voces').textContent)}catch(e){}
@@ -241,12 +243,12 @@ const gifts=[0xd5203a,0xd81b60,0x1c7a55,0xf28a1c,0x3f9fd8,0x2a3f8f].map((c,i)=>{
 // La familia entra a celebrar en el mensaje final
 const fam=[hiker(0xd5203a,.8,I),hiker(0xf08a2a,.58,I),hiker(0x1d9aa8,.82,I)];let finT=0,dim=0;
 isOpen=i=>gifts[i].open;
-openGift=i=>{const o=gifts[i];if(!o||mode<2||busy||turn>1||o.open)return;if(who<0){const q=$('qu');q.className='';void q.offsetWidth;q.className='no';return}o.v.material.map=prize[turn?1-who:who].q;o.x=turn?.68:-.68;o.open=true;save(i);sayT=0;callar();count(()=>o.go=true)};
+openGift=i=>{const o=gifts[i];if(!o||mode<2||busy||ride||turn>1||o.open)return;if(who<0){const q=$('qu');q.className='';void q.offsetWidth;q.className='no';return}o.v.material.map=prize[turn?1-who:who].q;o.x=turn?.68:-.68;o.open=true;save(i);sayT=0;callar();if(!calm)ride={o,m:[.22,.2,.2,.19,.42,.55][i],t:0,f:0};count(()=>o.go=true)};
 [W,I,...moving].forEach(fuse);
 // Tras el segundo regalo, los demás se apagan y muestran un candado
 let locked=false,lk=0;const lock=()=>{locked=true;let n=0;gifts.forEach(o=>{if(o.open)return;o.n=n++;o.k.visible=true;[...o.g.children,...o.l.children].forEach(m=>m.isMesh&&m.material.color.setScalar(.34))})};
 // Globitos de texto de los personajes
-let sayO=null,sayT=0,sayN=0;const sv=new T.Vector3(),say=(o,h,m,f)=>{sayO=o;sayT=2.4;sayN=h;$('say').textContent=m;$('say').className=o===obl2.g?'sala':'';$('say').style.opacity=1;f&&maullido()};
+let ride=null,sayO=null,sayT=0,sayN=0;const sv=new T.Vector3(),say=(o,h,m,f)=>{sayO=o;sayT=2.4;sayN=h;$('say').textContent=m;$('say').className=o===obl2.g?'sala':'';$('say').style.opacity=1;f&&maullido()};
 let hopT=0;const miau=()=>{hopT=calm?0:.5;say(obl.g,1.1,OBLINA.saludo,1);setTimeout(habla,450,OBLINA.saludo,true)};
 let bolsa=[];const alAzar=l=>l[Math.floor(Math.random()*l.length)],dice=m=>{say(obl2.g,.5,m,1);sayT=3.6;setTimeout(habla,450,m)};
 const frase=()=>{if(!bolsa.length)bolsa=OBLINA.regalo.slice(1).sort(()=>Math.random()-.5);return bolsa.pop()||OBLINA.regalo[0]};
@@ -259,7 +261,7 @@ const hit=(g,h,r)=>{const c=g.getWorldPosition(new T.Vector3());c.y+=h;return ra
 cv.onpointerup=e=>{if(px===null||!e.isPrimary)return;px=null;if(mvd>10)return;if(mode===0){if(!calm)kick=1;tintineo();return}
  const r=cv.getBoundingClientRect();ray.setFromCamera(new T.Vector2((e.clientX-r.left)/r.width*2-1,1-(e.clientY-r.top)/r.height*2),cam);
  if(mode===1){if(hit(obl.g,.25,.34))miau();return}
- if(!busy&&hit(obl2.g,.3,.32)){dice(frase());return}
+ if(!busy&&!ride&&hit(obl2.g,.3,.32)){dice(frase());return}
  let best=-1,bd=1e9;gifts.forEach((o,i)=>{const h=ray.ray.intersectBox(new T.Box3().setFromObject(o.g),new T.Vector3()),q=h?h.distanceTo(cam.position):1e9;if(!o.open&&q<bd){bd=q;best=i}});if(best>=0)openGift(best)};
 const size=()=>{const w=cv.parentNode.clientWidth,h=cv.parentNode.clientHeight;if(!w||!h)return;R.setSize(w,h,false);cam.aspect=w/h};new ResizeObserver(size).observe(cv.parentNode);size();
 cv.addEventListener('webglcontextlost',e=>e.preventDefault());
@@ -270,7 +272,7 @@ const quality=now=>{const d=now-pt;pt=now;if(d>400||lvl>2)return;if(++fn<=0){fs=
 const p0=new T.Vector3(),p1=new T.Vector3(),p2=new T.Vector3(),q0=new T.Vector3(),q1=new T.Vector3(),q2=new T.Vector3(),pos=sg.attributes.position,tan=f=>Math.tan(f*Math.PI/360);
 let prev=0,pisada=0,roomT=0,mT=0,fT=0,finX=.78,wasRoom=false;
 function frame(now){requestAnimationFrame(frame);quality(now);const dt=clock(now),s=calm?0:now/1000,room=t>=B,asp=Math.min(cam.aspect,1);kick*=Math.exp(-dt*.9);
- W.visible=!room&&!(calm&&t<2.4);I.visible=room;table.visible=!room&&t<A+1;dim+=((busy&&room?1:0)-dim)*Math.min(1,dt*5);sun.intensity=room?.25*(1-dim*.7):1.05;hemi.intensity=room?.45*(1-dim*.72):.75;kl.intensity=.65*(1-dim*.75);
+ W.visible=!room&&!(calm&&t<2.4);I.visible=room;table.visible=!room&&t<A+1;dim+=((busy&&room?1:0)-dim)*Math.min(1,dt*5);sun.intensity=room?.25*(1-dim*.7):1.05;hemi.intensity=room?.45*(1-dim*.4):.75;kl.intensity=.65*(1+dim*(ride?.35:-.75));
  if(turn>1&&!locked)lock();
  if(!room){const z=calm?+(t>=A+1):ss(A-1.2,A+1.8,t),z2=calm?0:ss(B-1.7,B,t);vy*=Math.exp(-dt*2);if(px===null&&!calm)yaw+=vy*dt*.3;const back=ss(A-2,A-.2,t);if(back>0)yaw=mix(yaw,0,Math.min(1,dt*5*back));
   W.rotation.y=(yaw+Math.sin(s*.7)*.3)*(1-z);W.rotation.z=Math.sin(s*17)*.09*kick;{const d=calm?0:Math.max(0,3.1-t);W.position.y=Math.abs(Math.sin(s*12))*.35*kick+Math.min(1,d*d)*20}
@@ -310,6 +312,12 @@ function frame(now){requestAnimationFrame(frame);quality(now);const dt=clock(now
    o.g.position.set(mix(H[0],cx,m),mix(H[1],.08,m)+Math.sin(m*Math.PI)*.7+hop*.13,mix(H[2],1.95,m));o.g.scale.setScalar(mix(H[3],1,m));o.g.rotation.y=(i-2.5)*.09*(1-m)+m*Math.PI*2;const tr=busy&&o.open&&!o.go&&num&&!calm?4-num:0;o.g.rotation.z=hop*Math.sin(s*30)*.05+Math.sin(s*48)*.022*tr;if(tr){o.g.position.x+=Math.sin(s*61)*.012*tr;o.g.position.y+=Math.abs(Math.sin(s*24))*.03*tr}
    if(o.n>=0){const q=ss(0,1,lk);o.g.position.set(mix(H[0],-.93+o.n*.62,q),mix(H[1],.08,q)+Math.sin(q*Math.PI)*.4,mix(H[2],2.65,q));o.g.scale.setScalar(mix(H[3],.4,q));o.g.rotation.y*=1-q}
    const a=ss(.36,.7,o.a),k=Math.sign(o.x)||1;o.l.position.set(k*a*1.3,o.ly+a*2.6,0);o.l.rotation.z=-k*a*1.6;o.l.visible=o.a<.7;const b=ss(.5,1,o.a)*(1-rr);o.v.visible=b>0;o.v.scale.setScalar(.25+b*.75);o.v.position.set(mix(cx*.97,o.g.position.x,rr),mix(.6,1.72,b)+Math.sin(s*1.6+i)*.025*b,mix(2.1,o.g.position.z,rr))})}
+ // Oblina salta sobre la caja durante la cuenta y sale volando cuando se abre
+ if(ride&&room){const q=ride,g=obl2.g,b=q.o.g.position,top=b.y+q.o.ly+q.m;if(!q.t){q.x=g.position.x;q.z=g.position.z;mT=0}q.t+=dt||.001;
+  if(!q.o.go){const j=ss(.8,1.4,q.t),l=q.t-1.4,n=num?4-num:3;g.position.set(mix(q.x,b.x,j),mix(2.5,top,j)+Math.sin(j*Math.PI)*.75,mix(q.z,b.z,j));
+   pose(obl2,j>0&&j<1,s,j<1&&j>0?0:-.1*(1-j));if(l>0){if(!q.p){q.p=1;golpe()}g.scale.y*=1-.28*Math.exp(-l*7)*Math.cos(l*22);g.rotation.z=Math.sin(s*26)*.03*n;obl2.c.rotation.set(.12,Math.sin(s*5)*.35,0)}q.y=g.position.y}
+  else{if(!q.f)silbido();q.f+=dt||.001;const f=Math.min(1,q.f/1.2),e=ss(0,1,f);g.position.set(mix(0,.78,e)+Math.sin(f*Math.PI)*.35,mix(q.y,2.5,f)+Math.sin(f*Math.PI)*1.5,mix(1.95,-.72,e));
+   pose(obl2,f<1,s*2.5,f*Math.PI*4-.15*f);g.rotation.z=-Math.sin(f*Math.PI)*.9;if(f>=1){g.rotation.z=0;ride=null}}}
  prev=t;wasRoom=room;cam.updateProjectionMatrix();
  if(sayO){sayT-=dt;const e=$('say');const sala=sayO===obl2.g;if(sayT<=0||(sala?mode!==2:mode!==1||t>13.8)){e.style.opacity=0;sayO=null;sayT=0}else{sayO.getWorldPosition(sv);sv.y+=sayN*sayO.scale.y;cam.updateMatrixWorld();sv.project(cam);const w=cv.clientWidth,h=e.offsetWidth/2+8;const izq=(sv.x+1)/2*w<w*.5;e.style.transform=sala&&finT>0?`translate(${Math.min(w-h,Math.max(h,(sv.x+1)/2*w))}px,${(1-sv.y)/2*cv.clientHeight-26}px) translate(-50%,-100%)`:sala&&izq?`translate(${(sv.x+1)/2*w+26}px,${(1-sv.y)/2*cv.clientHeight}px) translate(0,-50%)`:sala?`translate(${Math.max(2*h-8,(sv.x+1)/2*w-26)}px,${(1-sv.y)/2*cv.clientHeight}px) translate(-100%,-50%)`:`translate(${Math.min(w-h*(sayO===obl.g?1.72:1),Math.max(h,(sv.x+1)/2*w))}px,${(1-sv.y)/2*cv.clientHeight}px) translate(${sayO===obl.g?-14:-50}%,-100%)`}}
  R.render(sc,cam)}
