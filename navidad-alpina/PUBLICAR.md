@@ -21,7 +21,8 @@ la actualización. Al actualizarla, el link y el QR siguen siendo los mismos.
 ## Cambiar los textos
 
 Al inicio del script, bajo `EDITABLE`, están `VALE` (monto y textos), `MENSAJE`,
-`FIRMA`, `NOMBRES` (quiénes reciben un regalo) y `OBLINA` (sus frases).
+`FIRMA`, `NOMBRES` (quiénes reciben un regalo) `OBLINA` (sus frases)
+y `VOZ` (lo que dice la voz guía).
 
 ## Antes de entregarla
 
@@ -30,3 +31,4 @@ Al inicio del script, bajo `EDITABLE`, están `VALE` (monto y textos), `MENSAJE`
 - Para probar otra vez en Netlify, abre el link con `?reiniciar` al final.
   En el link de Claude eso puede no funcionar: prueba en modo incógnito.
 - Escanea el QR con un iPhone y un Android antes de imprimirlo.
+- La voz es la del propio celular, así que suena distinta en cada uno. En iPhone, quita el modo silencio.
