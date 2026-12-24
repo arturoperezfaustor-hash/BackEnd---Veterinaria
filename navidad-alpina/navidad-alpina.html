@@ -41,8 +41,10 @@ const VALE={monto:'S/ 200',l1:'para el regalo',l2:'que tú elijas'};
 const MENSAJE='Que nunca les falte una montaña para subir juntos.',FIRMA='';
 // Quiénes reciben un regalo (uno cada uno)
 const NOMBRES=['Estefanía','Álvaro'];
-// Lo que dice Oblina: al saludar, al elegir el primer regalo, al elegir el segundo y al final
-const OBLINA=['¡Miau! Soy Oblina, alias Pelushigan','Justo me falta mi churu…','¿Y mi churu pa’ cuándo?','Pelushigan aprueba esta Navidad'];
+// Lo que dice Oblina. La primera de "regalo" sale con el primer regalo; las demás, al azar y sin repetirse
+const OBLINA={saludo:'¡Miau! Soy Oblina, alias Pelushigan',
+ regalo:['Justo me falta mi churu…','¿Y mi churu pa’ cuándo?','¿Doscientos? Eso es mucho churu','Yo quería la caja, no el regalo','Acepto mi comisión en atún','Lo envolví yo. Con pelos incluidos','Me quedo con el lazo, gracias','Yo ya sabía cuál era. Soy gata','Ese moño se ve muy mordible'],
+ final:['Pelushigan aprueba esta Navidad','Feliz Navidad, humanos. Ahora, mi churu','Abrazo grupal, pero sin despeinarme']};
 // ==========================
 const $=i=>document.getElementById(i),calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
 const DUR=26,A=7,B=16; // bucle de 26 s: título 0-2.4, bola hasta 8, pueblo hasta 16, regalos hasta 26
@@ -190,14 +192,15 @@ const gifts=[0xd5203a,0xd81b60,0x1c7a55,0xf28a1c,0x3f9fd8,0x2a3f8f].map((c,i)=>{
 // La familia entra a celebrar en el mensaje final
 const fam=[hiker(0xd5203a,.8,I),hiker(0xf08a2a,.58,I),hiker(0x1d9aa8,.82,I)];let finT=0,dim=0;
 isOpen=i=>gifts[i].open;
-openGift=i=>{const o=gifts[i];if(!o||mode<2||busy||turn>1||o.open)return;if(who<0){const q=$('qu');q.className='';void q.offsetWidth;q.className='no';return}o.v.material.map=prize[turn?1-who:who].q;o.x=turn?.68:-.68;o.open=true;save(i);dice(turn+1);count(()=>o.go=true)};
+openGift=i=>{const o=gifts[i];if(!o||mode<2||busy||turn>1||o.open)return;if(who<0){const q=$('qu');q.className='';void q.offsetWidth;q.className='no';return}o.v.material.map=prize[turn?1-who:who].q;o.x=turn?.68:-.68;o.open=true;save(i);sayT=0;count(()=>o.go=true)};
 [W,I,...moving].forEach(fuse);
 // Tras el segundo regalo, los demás se apagan y muestran un candado
 let locked=false,lk=0;const lock=()=>{locked=true;let n=0;gifts.forEach(o=>{if(o.open)return;o.n=n++;o.k.visible=true;[...o.g.children,...o.l.children].forEach(m=>m.isMesh&&m.material.color.setScalar(.34))})};
 // Globitos de texto de los personajes
 let sayO=null,sayT=0,sayN=0;const sv=new T.Vector3(),say=(o,h,m,f)=>{sayO=o;sayT=2.4;sayN=h;$('say').textContent=m;$('say').className=o===obl2.g?'sala':'';$('say').style.opacity=1;f&&on&&note(f,null,.5,.08)};
-let hopT=0;const miau=()=>{hopT=calm?0:.5;say(obl.g,1.1,OBLINA[0],988)};
-const dice=i=>{say(obl2.g,.5,OBLINA[i],988);sayT=3.4};
+let hopT=0;const miau=()=>{hopT=calm?0:.5;say(obl.g,1.1,OBLINA.saludo,988)};
+let bolsa=[];const alAzar=l=>l[Math.floor(Math.random()*l.length)],dice=m=>{say(obl2.g,.5,m,988);sayT=3.6};
+const frase=()=>{if(!bolsa.length)bolsa=OBLINA.regalo.slice(1).sort(()=>Math.random()-.5);return bolsa.pop()||OBLINA.regalo[0]};
 // Toques: girar, agitar, abrir
 let yaw=0,vy=0,px=null,mvd=0;const cv=$('cv'),ray=new T.Raycaster();
 cv.onpointerdown=e=>{if(!e.isPrimary)return;px=e.clientX;mvd=0;try{cv.setPointerCapture(e.pointerId)}catch(_){}};
@@ -207,7 +210,7 @@ const hit=(g,h,r)=>{const c=g.getWorldPosition(new T.Vector3());c.y+=h;return ra
 cv.onpointerup=e=>{if(px===null||!e.isPrimary)return;px=null;if(mvd>10)return;if(mode===0){if(!calm)kick=1;on&&note(1319,null,.6,.08);return}
  const r=cv.getBoundingClientRect();ray.setFromCamera(new T.Vector2((e.clientX-r.left)/r.width*2-1,1-(e.clientY-r.top)/r.height*2),cam);
  if(mode===1){if(hit(obl.g,.25,.34))miau();return}
- if(!busy&&hit(obl2.g,.3,.32)){dice(1+Math.floor(Math.random()*3));return}
+ if(!busy&&hit(obl2.g,.3,.32)){dice(frase());return}
  let best=-1,bd=1e9;gifts.forEach((o,i)=>{const h=ray.ray.intersectBox(new T.Box3().setFromObject(o.g),new T.Vector3()),q=h?h.distanceTo(cam.position):1e9;if(!o.open&&q<bd){bd=q;best=i}});if(best>=0)openGift(best)};
 const size=()=>{const w=cv.parentNode.clientWidth,h=cv.parentNode.clientHeight;if(!w||!h)return;R.setSize(w,h,false);cam.aspect=w/h};new ResizeObserver(size).observe(cv.parentNode);size();
 cv.addEventListener('webglcontextlost',e=>e.preventDefault());
@@ -242,11 +245,11 @@ function frame(now){requestAnimationFrame(frame);quality(now);const dt=clock(now
    obl2.g.position.set(mix(mix(-1.9,.95,w),.78,j),mix(.08,2.5,j)+Math.sin(j*Math.PI)*.7+(party?Math.abs(Math.sin(s*9))*.22:0),mix(2.1,-.72,j));obl2.g.scale.setScalar(mix(.44,.54,j));
    pose(obl2,walk||(j>0&&j<1),s,walk?1.45:mix(Math.PI,-.15,ss(.7,1,j)));
    const last=turn&&on2?gifts.reduce((m,o)=>o.open&&o.x>m?o.x:m,-9):-9;if(busy&&on2){obl2.g.position.z+=.14*dim;obl2.c.rotation.set(.45*dim,gifts.some(o=>o.open&&!o.go&&o.x>0)?-.1:-.55,Math.sin(s*2)*.06);obl2.c.position.z+=.08*dim}else if(last>-9){obl2.c.rotation.x=.3;obl2.c.rotation.y=last<0?-.5:-.1}}
-  if(capK===5){if(!finT){confeti();dice(3)}finT+=dt}else finT=0;
+  if(capK===5){if(!finT){confeti();dice(alAzar(OBLINA.final))}finT+=dt}else finT=0;
   fam.forEach((h,i)=>{const k=calm?1:ss(0,2,finT-i*.3),e=[.62,0,-.62][i],hop=k===1&&!calm?Math.abs(Math.sin(s*(i===1?5:3.4)+i))*(i===1?.16:.07):0;h.g.visible=finT>0;h.g.position.set(mix(e-3,e,k),.08+hop+(k<1?Math.abs(Math.sin(s*7+i))*.04:0),3);h.g.rotation.y=mix(1.3,-e*.3,ss(.8,1,k));h.L.forEach((l,j)=>l.rotation.x=k<1?Math.sin(s*8+i+j*Math.PI)*.5:0)});
   sc.background.copy(cRoom).multiplyScalar(1-dim*.6);cam.fov=44;const d=1.42/(tan(44)*asp),k=turn||calm?1:ss(B,B+3,t);cam.position.set(Math.sin(s*.4)*.12,Y+2.1,2.2+Math.max(d,4.2)*(1+.5*ss(.5,1.1,cam.aspect))+(1-k)*.9);cam.lookAt(0,Y+1.75,0);
   fire.forEach((f,i)=>{const h=1+Math.sin(s*11+i*2)*.13+Math.sin(s*17+i)*.07;f.scale.set(1,h,1);f.rotation.y=s*(1+i*.3)});fl2.intensity=(1.9+Math.sin(s*13)*.2+Math.sin(s*7)*.15)*(1-dim*.45);
-  if(locked)lk=calm?1:Math.min(1,lk+dt/1.2);gifts.forEach((o,i)=>{if(o.open)o.a=Math.min(o.go?1:.36,o.a+dt/(calm?.01:1.9));if(o.a>=1)o.sh+=dt;{const q=o.open&&o.x<0&&(o.sh>3||busy)&&o.a>=1&&!finT?1:0;o.r=calm?q:Math.max(0,Math.min(1,o.r+(q?dt:-dt)/.9))}
+  if(locked)lk=calm?1:Math.min(1,lk+dt/1.2);gifts.forEach((o,i)=>{if(o.open)o.a=Math.min(o.go?1:.36,o.a+dt/(calm?.01:1.9));if(o.a>=1){if(!o.sh)dice(o.x<0?OBLINA.regalo[0]:frase());o.sh+=dt||.001}{const q=o.open&&o.x<0&&(o.sh>3.6||busy)&&o.a>=1&&!finT?1:0;o.r=calm?q:Math.max(0,Math.min(1,o.r+(q?dt:-dt)/.9))}
    const H=HOME[i],rr=ss(0,1,o.r),m=ss(0,.36,o.a)*(1-rr),u=(s*.3+i*.29)%1,hop=!o.open&&!locked&&!calm&&u<.16?Math.sin(u/.16*Math.PI):0;
    o.g.position.set(mix(H[0],o.x,m),mix(H[1],.08,m)+Math.sin(m*Math.PI)*.7+hop*.13,mix(H[2],1.95,m));o.g.scale.setScalar(mix(H[3],1,m));o.g.rotation.y=(i-2.5)*.09*(1-m)+m*Math.PI*2;const tr=busy&&o.open&&!o.go&&num&&!calm?4-num:0;o.g.rotation.z=hop*Math.sin(s*30)*.05+Math.sin(s*48)*.022*tr;if(tr){o.g.position.x+=Math.sin(s*61)*.012*tr;o.g.position.y+=Math.abs(Math.sin(s*24))*.03*tr}
    if(o.n>=0){const q=ss(0,1,lk);o.g.position.set(mix(H[0],-.93+o.n*.62,q),mix(H[1],.08,q)+Math.sin(q*Math.PI)*.4,mix(H[2],2.65,q));o.g.scale.setScalar(mix(H[3],.4,q));o.g.rotation.y*=1-q}
