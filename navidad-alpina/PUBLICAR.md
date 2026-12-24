@@ -31,4 +31,4 @@ y `VOZ` (lo que dice la voz guía).
 - Para probar otra vez en Netlify, abre el link con `?reiniciar` al final.
   En el link de Claude eso puede no funcionar: prueba en modo incógnito.
 - Escanea el QR con un iPhone y un Android antes de imprimirlo.
-- La voz es la del propio celular, así que suena distinta en cada uno. En iPhone, quita el modo silencio.
+- La voz de Oblina está grabada (ElevenLabs, voz "Betty") y viaja dentro del HTML; suena igual en todos los celulares. Si cambias una frase o un nombre, esa frase la dirá la voz del propio celular hasta grabarla de nuevo. En iPhone, quita el modo silencio.
