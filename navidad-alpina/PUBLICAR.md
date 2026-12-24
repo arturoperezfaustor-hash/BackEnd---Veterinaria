@@ -20,7 +20,8 @@ la actualización. Al actualizarla, el link y el QR siguen siendo los mismos.
 
 ## Cambiar los textos
 
-Al inicio del script, bajo `EDITABLE`, están `VALE` (monto y textos), `MENSAJE` y `FIRMA`.
+Al inicio del script, bajo `EDITABLE`, están `VALE` (monto y textos), `MENSAJE`,
+`FIRMA` y `NOMBRES` (quiénes reciben un regalo).
 
 ## Antes de entregarla
 
